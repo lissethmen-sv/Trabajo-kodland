@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Translator - Space Mission</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(circle at 15% 20%, #293d70, transparent 35%),
+        radial-gradient(circle at 85% 80%, #42255e, transparent 35%),
+        #080f25;
+    color: #e5efff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(white 1px, transparent 1px),
+        radial-gradient(#8bbfff 1px, transparent 1px);
+    background-size: 90px 90px, 130px 130px;
+    opacity: .3;
+}
+
+.container {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    background: #121e3b;
+    border: 1px solid #405b91;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 35px #4268a344;
+}
+
+h1 {
+    color: #a8d8ff;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #9baecc;
+    letter-spacing: 2px;
+    font-size: 12px;
+}
+
+.card {
+    background: #1d2c4d;
+    border: 1px solid #344b75;
+    border-radius: 15px;
+    padding: 22px;
+    margin-top: 20px;
+}
+
+button, select {
+    padding: 12px 17px;
+    margin: 8px 4px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+button {
+    background: #456eae;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #638bd0;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+select {
+    background: #263b63;
+    color: white;
+    border: 1px solid #668ee0;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.stat {
+    flex: 1;
+    background: #263b63;
+    padding: 13px;
+    border-radius: 10px;
+}
+
+.question {
+    font-size: 26px;
+    color: white;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.result {
+    color: #a8d8ff;
+    min-height: 55px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.small {
+    font-size: 12px;
+    color: #a8b9d7;
+}
+
+footer {
+    margin-top: 25px;
+    color: #8198c0;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+@media(max-width: 480px) {
+    .container { padding: 18px; }
+    .stats { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<main class="container">
+
+    <div style="font-size:35px">🪐</div>
+
+    <h1>VOICE TRANSLATOR</h1>
+    <p class="subtitle">SPACE LANGUAGE MISSION</p>
+
+    <section class="card">
+        <h3>🚀 INICIA TU MISIÓN</h3>
+        <p>Traduce las frases al inglés utilizando tu voz.</p>
+
+        <select id="difficulty">
+            <option value="easy">Fácil</option>
+            <option value="medium">Medio</option>
+            <option value="hard">Difícil</option>
+        </select>
+
+        <br>
+
+        <button id="startBtn" onclick="startGame()">
+            INICIAR MISIÓN 🚀
+        </button>
+    </section>
+
+    <div class="stats">
+        <div class="stat" id="points">⭐ Puntos: 0</div>
+        <div class="stat" id="lives">❤️ Vidas: 0</div>
+    </div>
+
+    <section class="card">
+
+        <h3 id="number">ESPERANDO MISIÓN</h3>
+
+        <p>🌎 Traduce al inglés:</p>
+
+        <div class="question" id="question">
+            ¡Prepárate para despegar!
+        </div>
+
+        <button id="micBtn" onclick="recordVoice()" disabled>
+            🎙️ HABLAR
+        </button>
+
+        <button id="nextBtn" onclick="nextQuestion()" disabled>
+            SIGUIENTE ➜
+        </button>
+
+        <div class="result" id="result">
+            Tu misión comienza aquí.
+        </div>
+
+        <p class="small" id="translation"></p>
+
+    </section>
+
+    <footer>
+        ✦ EXPLORE · LEARN · DISCOVER ✦
+        <br><br>
+        VOICE TRANSLATOR © 2026
+    </footer>
+
+</main>
+
+<script>
+
+// PREGUNTAS DEL JUEGO
+
+const levels = {
+    easy: {
+        lives: 5,
+        questions: [
+            ["Hola", "hello"],
+            ["Gracias", "thank you"],
+            ["Buenos días", "good morning"],
+            ["Adiós", "goodbye"],
+            ["Por favor", "please"]
+        ]
+    },
+
+    medium: {
+        lives: 4,
+        questions: [
+            ["¿Cómo estás?", "how are you"],
+            ["Me gusta la música", "i like music"],
+            ["Tengo un perro", "i have a dog"],
+            ["Quiero aprender inglés", "i want to learn english"],
+            ["Buenas noches", "good night"]
+        ]
+    },
+
+    hard: {
+        lives: 3,
+        questions: [
+            ["Estoy aprendiendo un nuevo idioma",
+             "i am learning a new language"],
+
+            ["Me gustaría viajar por el mundo",
+             "i would like to travel around the world"],
+
+            ["Debemos cuidar el medio ambiente",
+             "we must take care of the environment"],
+
+            ["La tecnología facilita nuestra vida",
+             "technology makes our life easier"],
+
+            ["La inteligencia artificial es interesante",
+             "artificial intelligence is interesting"]
+        ]
+    }
+};
+
+// VARIABLES
+
+let questions = [];
+let current = 0;
+let points = 0;
+let lives = 0;
+let gameActive = false;
+let answered = false;
+let recognition = null;
+
+// ELEMENTOS
+
+const questionElement = document.getElementById("question");
+const resultElement = document.getElementById("result");
+const translationElement = document.getElementById("translation");
+const micBtn = document.getElementById("micBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+// LIMPIAR TEXTO
+
+function cleanText(text) {
+    return text.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\w\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+// INICIAR JUEGO
+
+function startGame() {
+
+    const difficulty =
+        document.getElementById("difficulty").value;
+
+    const level = levels[difficulty];
+
+    questions = [...level.questions];
+
+    questions.sort(() => Math.random() - 0.5);
+
+    current = 0;
+    points = 0;
+    lives = level.lives;
+    gameActive = true;
+    answered = false;
+
+    updateStats();
+
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("difficulty").disabled = true;
+
+    nextBtn.disabled = true;
+    micBtn.disabled = false;
+
+    showQuestion();
+}
+
+// MOSTRAR PREGUNTA
+
+function showQuestion() {
+
+    if (!gameActive) return;
+
+    if (current >= questions.length || lives <= 0) {
+        endGame();
+        return;
+    }
+
+    answered = false;
+
+    questionElement.textContent = questions[current][0];
+
+    document.getElementById("number").textContent =
+        `PREGUNTA ${current + 1} DE ${questions.length}`;
+
+    resultElement.textContent =
+        "Presiona el micrófono y habla en inglés.";
+
+    translationElement.textContent = "";
+
+    micBtn.disabled = false;
+    nextBtn.disabled = true;
+}
+
+// RECONOCIMIENTO DE VOZ
+
+function recordVoice() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        resultElement.textContent =
+            "Tu navegador no admite reconocimiento de voz. Prueba Chrome o Edge.";
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    micBtn.disabled = true;
+
+    resultElement.textContent =
+        "🎙️ Escuchando... ¡Habla ahora!";
+
+    recognition.onresult = function(event) {
+
+        const spoken =
+            event.results[0][0].transcript;
+
+        evaluateAnswer(spoken);
+    };
+
+    recognition.onerror = function(event) {
+
+        resultElement.textContent =
+            "Error de micrófono: " + event.error;
+
+        micBtn.disabled = false;
+    };
+
+    recognition.onend = function() {
+        if (gameActive && !answered) {
+            micBtn.disabled = false;
+        }
+    };
+
+    recognition.start();
+}
+
+// EVALUAR RESPUESTA
+
+function evaluateAnswer(spoken) {
+
+    if (answered || !gameActive) return;
+
+    answered = true;
+
+    const correct = questions[current][1];
+
+    const userAnswer = cleanText(spoken);
+    const correctAnswer = cleanText(correct);
+
+    const similarity = calculateSimilarity(
+        userAnswer,
+        correctAnswer
+    );
+
+    let message = "";
+
+    if (similarity >= 0.85) {
+
+        points += 10;
+
+        message = "🏆 ¡Excelente! Respuesta correcta.";
+
+    } else if (similarity >= 0.65) {
+
+        points += 5;
+
+        message = "⭐ ¡Muy bien! Respuesta aproximada.";
+
+    } else {
+
+        lives--;
+
+        message = "❌ Respuesta incorrecta.";
+
+    }
+
+    resultElement.textContent =
+        message + "\n🗣️ Dijiste: " + spoken +
+        "\n💡 Respuesta esperada: " + correct;
+
+    updateStats();
+
+    micBtn.disabled = true;
+    nextBtn.disabled = false;
+
+    // Traducir lo reconocido al español
+
+    translateText(spoken);
+}
+
+// SIMILITUD DE TEXTO
+
+function calculateSimilarity(a, b) {
+
+    if (a === b) return 1;
+
+    const matrix = Array.from(
+        { length: a.length + 1 },
+        () => Array(b.length + 1).fill(0)
+    );
+
+    for (let i = 0; i <= a.length; i++) {
+        matrix[i][0] = i;
+    }
+
+    for (let j = 0; j <= b.length; j++) {
+        matrix[0][j] = j;
+    }
+
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+
+            const cost =
+                a[i - 1] === b[j - 1] ? 0 : 1;
+
+            matrix[i][j] = Math.min(
+                matrix[i - 1][j] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j - 1] + cost
+            );
+        }
+    }
+
+    return 1 - matrix[a.length][b.length] /
+        Math.max(a.length, b.length, 1);
+}
+
+// TRADUCCIÓN AL ESPAÑOL
+
+async function translateText(text) {
+
+    translationElement.textContent =
+        "🌎 Traduciendo respuesta...";
+
+    try {
+
+        const url =
+            "https://api.mymemory.translated.net/get?q=" +
+            encodeURIComponent(text) +
+            "&langpair=en|es";
+
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Error HTTP");
+
+        const data = await response.json();
+
+        const translated =
+            data.responseData.translatedText;
+
+        translationElement.textContent =
+            "🌎 Traducción: " + translated;
+
+    } catch (error) {
+
+        translationElement.textContent =
+            "No se pudo obtener la traducción. Comprueba tu conexión.";
+
+    }
+}
+
+// ACTUALIZAR PUNTOS Y VIDAS
+
+function updateStats() {
+
+    document.getElementById("points").textContent =
+        "⭐ Puntos: " + points;
+
+    document.getElementById("lives").textContent =
+        "❤️ Vidas: " + lives;
+}
+
+// SIGUIENTE PREGUNTA
+
+function nextQuestion() {
+
+    if (!answered) return;
+
+    current++;
+
+    if (lives <= 0 || current >= questions.length) {
+        endGame();
+        return;
+    }
+
+    showQuestion();
+}
+
+// FINAL DEL JUEGO
+
+function endGame() {
+
+    gameActive = false;
+
+    micBtn.disabled = true;
+    nextBtn.disabled = true;
+
+    questionElement.textContent =
+        "🏁 MISIÓN TERMINADA";
+
+    document.getElementById("number").textContent =
+        "RESULTADO FINAL";
+
+    let message = "";
+
+    if (points >= 40) {
+        message = "🥇 ¡Excelente! Eres una estrella.";
+    } else if (points >= 25) {
+        message = "🥈 ¡Muy buen trabajo!";
+    } else if (points >= 10) {
+        message = "🥉 ¡Sigue practicando!";
+    } else {
+        message = "🚀 ¡No te rindas!";
+    }
+
+    resultElement.textContent =
+        message + "\n⭐ Puntuación: " +
+        points + " / 50";
+
+    translationElement.textContent =
+        "Gracias por participar en la misión espacial.";
+
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("difficulty").disabled = false;
+}
+
+</script>
+
+</body>
+</html>
